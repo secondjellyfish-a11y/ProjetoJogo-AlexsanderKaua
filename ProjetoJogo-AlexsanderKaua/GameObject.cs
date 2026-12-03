@@ -6,22 +6,112 @@
         public int speedX { get; set; } = 0; //Velocidade de movimento horizontal
         public int speedY { get; set; } = 0; //Velocidade de movimento vertical
 
-        //Construtor do objeto do jogo
-        public GameObject(int sizeX = 0, int sizeY = 0)
+        //Tamanho customizado de sprite
+        public int pixelWidth { get; set; } = -1;
+        public int pixelHeight { get; set; } = -1;
+
+
+        //Construtor(es) do objeto do jogo
+        public GameObject(int sizeHitboxX = 0, int sizeHitboxY = 0, bool IsVisible = false, int customImageWidth = -1, int customImageHeight = -1)
         {
             this.SizeMode = PictureBoxSizeMode.StretchImage; //Definir o modo de redimensionamento da imagem
             this.BackColor = Color.Transparent; //Definir a cor de fundo como transparente
-            this.Size = new Size(sizeX, sizeY);
-            this.Visible = false; //Inicialmente invisível, para que possamos controlar quando ele aparece na tela
+            this.Size = new Size(sizeHitboxX, sizeHitboxY);
+            this.Visible = IsVisible; //Inicialmente invisível, para que possamos controlar quando ele aparece na tela
 
-            _images = new Dictionary<string, Image>();
+            if(customImageWidth != -1 && customImageHeight != -1)
+            {
+                //Setar valores customizados de imagem, se tiver
+                pixelWidth = customImageWidth;
+                pixelHeight = customImageHeight;
+               
+            }
+            else
+            {
+                pixelWidth = sizeHitboxX;
+                pixelHeight = sizeHitboxY;
+            }
+        }
+        public GameObject(string FirstFrame, int sizeHitboxX = 0, int sizeHitboxY = 0, string FrameDirectory = null, bool IsVisible = false, int customImageWidth = -1, int customImageHeight = -1)
+        {
+            //Para objetos de só um frame ("estáticos")
+
+            this.SizeMode = PictureBoxSizeMode.StretchImage; //Definir o modo de redimensionamento da imagem
+            this.BackColor = Color.Transparent; //Definir a cor de fundo como transparente
+            this.Size = new Size(sizeHitboxX, sizeHitboxY);
+            this.Visible = IsVisible; //Inicialmente invisível, para que possamos controlar quando ele aparece na tela
+
+            //Diretório onde os frames (sprites) do objeto estão localizados
+            if (FrameDirectory != null) this.FrameDirectory = FrameDirectory; else this.FrameDirectory = "raw-assets/sprites/"; 
+
+            //Criar objeto de única imagem
+            FrameSheet = [FirstFrame];
+            AnimationFrames = [FirstFrame];
+            CurrentFrame = FirstFrame;
+
+            if (customImageWidth != -1 && customImageHeight != -1)
+            {
+                //Setar valores customizados de imagem, se tiver
+                pixelWidth = customImageWidth;
+                pixelHeight = customImageHeight;
+            }
+            else
+            {
+                pixelWidth = sizeHitboxX;
+                pixelHeight = sizeHitboxY;
+            }
+        }
+        public GameObject(int sizeHitboxX = 0, int sizeHitboxY = 0, string FrameDirectory = null, string[] FrameSheet = null, string[] AnimationFrames = null, bool IsVisible = false, int customImageWidth = -1, int customImageHeight = -1)
+        {
+
+            System.Diagnostics.Debug.WriteLine("[{0}]: Criou objeto. Valores passados para o construtor: FrameDirectory: {1}, FrameSheet: [{2}], AnimationFrames: [{3}]", DateTime.Now, FrameDirectory, string.Join(", ", FrameSheet), string.Join(", ", AnimationFrames));
+
+            this.SizeMode = PictureBoxSizeMode.StretchImage; //Definir o modo de redimensionamento da imagem
+            this.BackColor = Color.Transparent; //Definir a cor de fundo como transparente
+            this.Size = new Size(sizeHitboxX, sizeHitboxY);
+            this.Visible = IsVisible; //Inicialmente invisível por padrão, para que possamos controlar quando ele aparece na tela
+
+            /*  Mudar propriedades internas */
+            //*Desenho
+
+            if (FrameDirectory != null) this.FrameDirectory = FrameDirectory; else this.FrameDirectory = "raw-assets/sprites/"; //Diretório onde os frames (sprites) do objeto estão localizados
+            if (FrameSheet != null)
+                //Adicionar frames totais para a animação do objeto, que são as imagens que serão mostradas na tela
+                this.FrameSheet = FrameSheet;
+            if(AnimationFrames != null)
+            //Adicionar endereços de frames usados para a animação do objeto, que são os frames que serão mostrados na tela durante a animação.
+            //No caso, são os tres frames totais, então usamos todos eles.
+            this.AnimationFrames = AnimationFrames; else this.AnimationFrames = this.FrameSheet;
+
+            if(FrameSheet != null) {
+                //Se FrameSheet foi passado,
+            //Mudar o sprite
+            CurrentFrame = FrameSheet[0]; //Mudar o frame atual para o primeiro frame em Frames
+            }
+            else
+            {
+                FrameSheet = new string[0];
+                AnimationFrames = new string[0];
+            }
+
+            if (customImageWidth != -1 && customImageHeight != -1)
+            {
+                //Setar valores customizados de imagem, se tiver
+                pixelWidth = customImageWidth;
+                pixelHeight = customImageHeight;
+            }
+            else
+            {
+                pixelWidth = sizeHitboxX;
+                pixelHeight = sizeHitboxY;
+            }
         }
 
         //***DEBUG***
         protected bool DebugAlertImageChangeAttempts = true; //Se ativado, toda tentativa de mudança de CurrentFrame será alertada no console.
         //***
 
-        protected string FrameDirectory { get; set; } = "Assets/"; //Diretório onde os frames (sprites) do objeto do jogo estão localizados
+        protected string FrameDirectory { get; set; } //Diretório onde os frames (sprites) do objeto do jogo estão localizados
         public string[] FrameSheet //Array de frames (strings de imagem) do objeto do jogo, com todos os frames disponíveis para animação no total.
         {
             get => _frameSheet;
@@ -52,7 +142,7 @@
 
         private string[] _frameSheet;
         private string _currentFrame;
-        protected Dictionary<string, Image> _images;   // Dicionário com: nome → Image carregada
+        protected Dictionary<string, Image> _images = new Dictionary<string, Image>();   // Dicionário com: nome → Image carregada
 
 
         protected List<IDisposable> UsedTickSubscriptions = new();
@@ -87,7 +177,7 @@
         // Guarda os retângulos da posição ANTES do último movimento
         public List<Rectangle> PreviousBounds { get; } = new List<Rectangle>();
 
-        public Rectangle Bounds => new Rectangle((int)Left, (int)Top, Width, Height);
+        public Rectangle Bounds => new Rectangle((int)Left, (int)Top, pixelWidth, pixelHeight);
 
         private float _left, _top;
 
@@ -204,9 +294,11 @@
             }
 
             //Método de encontrar arquivo de imagem no diretório Assets
-            public static string FindImageFile(string name, string directory = "Assets/")
+            public static string FindImageFile(string name, string directory = "raw-assets/sprites/")
             {
                 if (string.IsNullOrEmpty(name)) return string.Empty;
+
+                
 
                 return Path.Combine(Application.StartupPath, directory, name);
             }

@@ -25,7 +25,11 @@
     <None Remove="assets-raw\dvd_nossa3.png" />
     <None Remove="assets-raw\enemy-spider.png" />
     <None Remove="assets-raw\enemy.png" />
+    <None Remove="assets-raw\gameBackground.png" />
+    <None Remove="assets-raw\gameBackground.png.jpg" />
     <None Remove="assets-raw\player.png" />
+    <None Remove="assets-raw\ui\deathScreenBackground.png" />
+    <None Remove="assets-raw\ui\gameBackground.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -75,6 +79,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="assets-raw\sprites\player.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\deathScreenBackground.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\gameBackground.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

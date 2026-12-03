@@ -1,35 +1,20 @@
 ﻿namespace ProjetoJogo_AlexsanderKaua
 {
-    public class Enemy : PictureBox
+    public class Enemy : GameObject
     {
         public int Velocidade { get; set; } = 8;
         public int Vida { get; set; } = 3;
 
-        protected string currentFrame = ""; //Sprite base para inimigos
+        //Tamanho da hitbox
+        public const int hitBoxWidth = 30;
+        public const int hitBoxHeight = 30;
 
-        private int pixelWidth = 64;
-        private int pixelHeight = 112;
+        //Tamanho da imagem (separado da hitbox)
+        public const int setPixelWidth = 64;
+        public const int setPixelHeight = 112;
 
-        public Enemy(int x, int y, string currentFrame = "enemy.png")
+        public Enemy(int x, int y, string currentFrame = "enemy.png", int pixelWidth = 0, int pixelHeight = 0) : base(currentFrame,hitBoxWidth,hitBoxHeight,"assets-raw/sprites/",false,setPixelWidth,setPixelHeight)
         {
-            Size = new Size(pixelWidth, pixelHeight);
-            SizeMode = PictureBoxSizeMode.StretchImage;
-            string caminhoImagem = Path.Combine(
-                Application.StartupPath,
-                "Assets/",
-                currentFrame
-                );
-            if (File.Exists(caminhoImagem))
-            {
-                Image = Image.FromFile(caminhoImagem);
-            }
-            else
-            {
-                BackColor = Color.Red;
-            }
-
-            BackColor = Color.Transparent;
-
             //Mudar a posição do Enemy com os parâmetros de posição
             Left = x;
             Top = y;

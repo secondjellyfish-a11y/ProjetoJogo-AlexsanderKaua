@@ -15,15 +15,15 @@
 
         /*  Variáveis de Propriedade  */
         //Tamanho
-        public int PixelWidth { get; set; } = 250; //Largura que o controle terá
-        public int PixelHeight { get; set; } = 150; //Altura que o controle terá
+        public const int PixelWidth = 250; //Largura que o controle terá
+        public const int PixelHeight = 150; //Altura que o controle terá
 
         public readonly int TimerInterval = 56;
 
         public int cornerCounter = 0; //Contador de colisões com os cantos da tela
 
         //=Método construtor=
-        public DvD(Control parent, int variarVelocidade = 0) : base(250, 150) //Chama o construtor da classe base (GameObject) com os parâmetros de tamanho
+        public DvD(Control parent, int variarVelocidade = 0) : base(PixelWidth, PixelHeight, false) //Chama o construtor da classe base (GameObject) com os parâmetros de tamanho
         {
 
             /* Controle "Parente" */

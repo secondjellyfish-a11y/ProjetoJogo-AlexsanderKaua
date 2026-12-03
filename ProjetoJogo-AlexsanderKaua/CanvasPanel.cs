@@ -14,13 +14,29 @@ public class CanvasPanel : Panel
 
         //Opção de adicionar imagem de fundo.
         if (backgroundImage != null) this.BackgroundImage = backgroundImage;
+       
+    }
+
+    public void AddGameObject(GameObject obj)
+    {
+        Parent.Controls.Add(obj);
+        ObjectList.Add(obj);
+        obj.BringToFront();
+        this.Invalidate();
+    }
+    public void RemoveGameObject(GameObject obj)
+    {
+        this.Controls.Remove(obj);
+        ObjectList.Remove(obj);
+        obj.Dispose();
+        this.Invalidate();
     }
 
     //Método de desenho do Canvas
     //!! Não chama o método base base.OnPaint(e), então esse painel não desenhará controles atribuídos a Controls.
     protected override void OnPaint(PaintEventArgs e)
     {
-        //Desenha objetos primeiro, depois controles.
+        //Desenha objetos.
 
 
         /***/
@@ -43,7 +59,17 @@ public class CanvasPanel : Panel
                     //Senão, redimensionar a imagem e então desenhar
                     e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
 
-                    e.Graphics.DrawImage(sprite.Image, sprite.Left, sprite.Top, sprite.Width, sprite.Height); //Desenhar imagem
+                    //Ver se tem tamanho de pixel especificado, e se tiver, desenhar o sprite naquele tamanho, não ligando para o tamanho real
+                    //Isso possibilita fazer caixas de colisão menores que o próprio sprite.
+                    if (sprite.pixelWidth != -1 && sprite.pixelHeight != -1)
+                    {
+                        System.Diagnostics.Debug.WriteLine(String.Format("Desenhou sprite com tamanho de pixel personalizado, com largura {0} e altura {1}, na posição [{2},{3}].",sprite.pixelWidth,sprite.pixelHeight,sprite.Left,sprite.Top));
+                        e.Graphics.DrawImage(sprite.Image, sprite.Left, sprite.Top, sprite.pixelWidth, sprite.pixelHeight); //Desenhar imagem
+                    }
+                    else
+                    {
+                        e.Graphics.DrawImage(sprite.Image, sprite.Left, sprite.Top, sprite.Width, sprite.Height); //Desenhar imagem
+                    }
                 }
 
 
