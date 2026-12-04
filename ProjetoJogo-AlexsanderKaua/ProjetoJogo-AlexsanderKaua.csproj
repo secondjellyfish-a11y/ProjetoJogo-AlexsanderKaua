@@ -28,8 +28,19 @@
     <None Remove="assets-raw\gameBackground.png" />
     <None Remove="assets-raw\gameBackground.png.jpg" />
     <None Remove="assets-raw\player.png" />
+    <None Remove="assets-raw\sprites\dvd_4.png" />
+    <None Remove="assets-raw\sprites\dvd_5.png" />
+    <None Remove="assets-raw\ui\buttonEmpty.png" />
+    <None Remove="assets-raw\ui\buttonEmptyHover.png" />
     <None Remove="assets-raw\ui\deathScreenBackground.png" />
     <None Remove="assets-raw\ui\gameBackground.png" />
+    <None Remove="assets-raw\ui\life-bar0.png" />
+    <None Remove="assets-raw\ui\life-bar1.png" />
+    <None Remove="assets-raw\ui\life-bar2.png" />
+    <None Remove="assets-raw\ui\life-bar3.png" />
+    <None Remove="assets-raw\ui\life-bar4.png" />
+    <None Remove="assets-raw\ui\life-bar5.png" />
+    <None Remove="highscore.txt" />
   </ItemGroup>
 
   <ItemGroup>
@@ -72,6 +83,12 @@
     <Content Include="assets-raw\sprites\dvd_3.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="assets-raw\sprites\dvd_4.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\sprites\dvd_5.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="assets-raw\sprites\enemy-spider.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -81,10 +98,43 @@
     <Content Include="assets-raw\sprites\player.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="assets-raw\ui\buttonEmptyHover.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\buttonGoBack.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\buttonGoBackHover.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\buttonEmpty.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="assets-raw\ui\deathScreenBackground.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="assets-raw\ui\gameBackground.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\life-bar0.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\life-bar1.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\life-bar2.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\life-bar3.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\life-bar4.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets-raw\ui\life-bar5.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="highscore.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

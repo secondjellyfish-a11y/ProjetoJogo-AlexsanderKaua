@@ -6,13 +6,18 @@
         private List<Enemy> enemyList = new List<Enemy>();
         private Random random = new Random();
         private int contadorSpawn = 0;
-        private int contadorSpawnMax = 50;
+        private int contadorSpawnTimeMax = 40; //Intervalo até criar um novo inimigo (em ticks do Timer, 32ms cada tick, então 40 ticks = 1.25 segundos)
 
         public int GameBoxWidth = 0;
         public int GameBoxHeight = 0;
 
+
+
         private int WaveCounter = 0;
         private int InimigosCriados = 0;
+        private int InimigosMortos = 0;
+
+        public int MelhorPontos { get; set; } = 0; //Propriedade para armazenar os pontos máximos obtidos pelo jogador durante qualquer jogo. Inicializado com 0.
 
         //Canvas do Form (para desenhar objetos)
         public CanvasPanel Canvas { get; }
@@ -34,9 +39,14 @@
             this.DoubleBuffered = true; //Ativa o Double Buffer para o Form, evitando que os elementos "piscem" na tela
 
             // **Configurar o Canvas de Desenho**
-            Canvas = new CanvasPanel(this.BackgroundImage);
+            //O Canvas é o painel que desenha os objetos do jogo.
+            Canvas = new CanvasPanel(this.BackgroundImage, false); //Mandar a foto de fundo para o Canvas, para que ele desenhe a imagem de fundo do jogo. Também, não usar AutoSize, para que possamos controlar o tamanho do Canvas manualmente.
+            Canvas.Width = this.Width; //Definir a largura do Canvas para a largura do Form
+            Canvas.Height = this.Height - topMenuBar.Height; //Reduzir a altura do Canvas para não sobrepor o menu superior
+            Canvas.Top += topMenuBar.Height; //Posicionar o Canvas abaixo do menu superior
             //Adicionar o jogador no Canvas
-            Canvas.ObjectList.Add(jogador);
+            Canvas.AddGameObject(jogador);
+
             this.BackgroundImage = null; //Evita o form de pintar a imagem de fundo desnecessariamente
 
             //Adicionar o Canvas aos Controles do FORM, o Canvas aparece atrás.
@@ -55,11 +65,11 @@
             deathZone.Size = new Size(40, GameBoxHeight);
             deathZone.Visible = false;
             deathZone.BackColor = Color.DarkRed;
-           
+
 
             this.Controls.Add(deathZone);
-            
-            foreach(Control c in this.Controls)
+
+            foreach (Control c in this.Controls)
             {
                 c.BringToFront();
             }
@@ -76,21 +86,28 @@
 
             LimparProjeteis(); //Limpa as balas do jogador que saíram da tela
 
+            if (jogador.DisparoCooldownAtual > 0)
+                jogador.DisparoCooldownAtual--; //Decrementa o cooldown do disparo do jogador a cada tick do Timer
 
             //Criar novos inimigos
             //Esperar um intervalo de tempo (contadorSpawn) até criar um inimigo
             //Gera um novo inimigo a cada 50 ticks
             contadorSpawn++; //Incrementar a variável do tempo
-            if (contadorSpawn >= contadorSpawnMax)
+            if (contadorSpawn >= contadorSpawnTimeMax)
             {
-                //Quando passar o tempo, criar o inimigo
-                CriarInimigo();
+                if (enemyList.Count < 15)
+                {
+                    //Quando passar o tempo, criar o inimigo, com o máximo de 15 na tela
+                    CriarInimigo();
+                    InimigosCriados++; //Incrementar o contador de inimigos criados
+                }
                 contadorSpawn = 0;
-
-                if(InimigosCriados > 30)
+                if (InimigosCriados > 15)
                 {
                     WaveCounter++; //Termina a wave, incrementando o contador
-                    contadorSpawnMax -= 5;
+                    contadorSpawnTimeMax -= 10; //Diminuir o tempo de spawn para aumentar a dificuldade
+                    jogador.DisparoCooldown -= 1; //Diminuir o cooldown do disparo do jogador para diminuir a dificuldade um pouco
+                    InimigosCriados = 0; //Resetar o contador de inimigos criados
                 }
             }
             //Movimentação e Colisões do Inimigo
@@ -111,12 +128,12 @@
                     //Faz o inimigo tomar dano
                     Bullet disparo = jogador.Balas[j];
                     //Se disparo intersecta com inimigo...
-                    if (disparo.Bounds.IntersectsWith(inimigo.Bounds))
+                    if (disparo.Hitbox.IntersectsWith(inimigo.Hitbox))
                     {
                         inimigo.ReceberDano();
                         RemoverBala(disparo);
 
-                        
+
                         break;
                     }
                 }
@@ -133,13 +150,14 @@
                     {
                         jogador.Pontos += 1; //Adicionar um ponto ao jogador
                     }
-
-                    //Remover o inimigo do jogo
+                    //Adicionar ao contador
+                    InimigosMortos++;
+                    //Remover o inimigo do jogo 
                     RemoverInimigo(inimigo);
                     continue;
                 }
                 //Colisão inimigo x zona de morte (na esquerda da tela)
-                if (inimigo.Bounds.IntersectsWith(deathZone.Bounds))
+                if (inimigo.Hitbox.IntersectsWith(deathZone.Bounds))
                 {
                     //O jogador toma dano (perde vida)
                     jogador.Vida--;
@@ -147,9 +165,7 @@
 
                     if (jogador.Vida <= 0)
                     {
-                        this.BackColor = Color.DarkRed; //Red de SANGUEEEEEEEEEEEEE
-                        gameTimer.Stop();
-                        MessageBox.Show("GAME OVER (tradução: você perdeu)");
+                        TerminarJogo(); //Chama o método de terminar o jogo, que fecha o form e abre o form de Game Over
                     }
                 }
 
@@ -157,28 +173,28 @@
 
             //Atualizar contadores
             lbPontos.Text = String.Format("Pontos: {0}", jogador.Pontos);
-            lbVida.Text = String.Format("Vida: {0}", jogador.Vida);
-            lbOnda.Text = String.Format("Onda: {0}", WaveCounter);
             
+            lbOnda.Text = String.Format("Onda: {0}", WaveCounter);
+
+            //Atualizar a barra de vida do jogador
+            Image lifeShow = jogador.Vida switch
+            {
+                //Atribuir a imagem da barra de vida de acordo com a vida atual do jogador
+                5 => Image.FromFile(GameObject.GameObjectUtils.FindImageFile("life-bar5.png", "assets-raw/ui/")),
+                4 => Image.FromFile(GameObject.GameObjectUtils.FindImageFile("life-bar4.png", "assets-raw/ui/")),
+                3 => Image.FromFile(GameObject.GameObjectUtils.FindImageFile("life-bar3.png", "assets-raw/ui/")),
+                2 => Image.FromFile(GameObject.GameObjectUtils.FindImageFile("life-bar2.png", "assets-raw/ui/")),
+                1 => Image.FromFile(GameObject.GameObjectUtils.FindImageFile("life-bar1.png", "assets-raw/ui/")),
+                _ => Image.FromFile(GameObject.GameObjectUtils.FindImageFile("life-bar0.png", "assets-raw/ui/")),
+            };
+            lifeBar.Image = lifeShow;
         }
-        private void Timer_Tick_RedrawGraphics(object sender, EventArgs e) {
+        private void Timer_Tick_RedrawGraphics(object sender, EventArgs e)
+        {
             //***Redesenhar Objetos***
             //A cada tick, redesenhamos os objetos.
 
-            Rectangle aRedesenhar = Rectangle.Empty;
-
-            foreach (var objeto in Canvas.ObjectList)
-            {
-                foreach (var area in objeto.PreviousBounds)
-                    aRedesenhar = Rectangle.Union(aRedesenhar, area);
-
-                objeto.PreviousBounds.Clear();
-
-                aRedesenhar = Rectangle.Union(aRedesenhar, objeto.Bounds);
-            }
-
-            if (!aRedesenhar.IsEmpty)
-                Canvas.Invalidate(aRedesenhar);
+            Canvas.RedesenharObjetos();
         }
         public void LimparProjeteis()
         {
@@ -211,6 +227,25 @@
             KeyDown += Game_KeyDown;
         }
 
+        private void TerminarJogo()
+        {
+            //Salvar pontuação máxima do jogador, se for maior que a pontuação máxima atual
+            if (jogador.Pontos > MelhorPontos)
+            {
+                MelhorPontos = jogador.Pontos;
+                HighScoreStore.Save(MelhorPontos);
+            }
+            //Parar o Timer
+            gameTimer.Stop();
+            //Liberar os objetos usados no Form, já que não estamos usando ele.
+            foreach (var objeto in Canvas.ObjectList) objeto.Dispose();
+            Canvas.ObjectList.Clear();
+            //Criar uma nova instância da classe GameOver e mudar ela para o novo form ativo.
+            FormGameOver gameOverForm = new FormGameOver(jogador.Pontos, InimigosMortos, WaveCounter);
+            gameOverForm.Show();
+            this.Close(); //Fechar o form do jogo
+        }
+
         private void Game_KeyDown(object sender, KeyEventArgs e)
         {
             //Executa o método mover passando a chave (tecla) pressionada
@@ -221,9 +256,18 @@
                 //Colocar um limite de balas do jogador na tela, para não sobrecarregar o jogo
                 if (jogador.Balas.Count < 50)
                 {
-                    Bullet disparo = jogador.Atirar();
-                    Canvas.ObjectList.Add(disparo);
-                    disparo.BringToFront(); // Garante que a bala fique na frente de outros elementos
+                    if (jogador.PodeAtirar)
+                    {
+                        Bullet disparo = jogador.Atirar();
+                        Canvas.ObjectList.Add(disparo);
+                        disparo.BringToFront(); // Garante que a bala fique na frente de outros elementos
+
+                        //Inicia o cooldown do disparo, para que o jogador não possa atirar novamente até o cooldown acabar
+                        jogador.DisparoCooldownAtual = jogador.DisparoCooldown;
+                    }
+
+
+
                 }
             }
         }
@@ -231,7 +275,7 @@
         private void CriarInimigo()
         {
             int x = ClientSize.Width;
-            int y = random.Next(0, ClientSize.Height - 100);
+            int y = random.Next(0, ClientSize.Height - Canvas.CanvasHeight);
 
             Enemy inimigo;
             if (random.Next(0, 100) < 30)
@@ -245,8 +289,6 @@
 
             enemyList.Add(inimigo); //Adiciona o inimigo em EnemyList
             Canvas.AddGameObject(inimigo); //Adiciona o inimigo a Controles
-
-            InimigosCriados++;
         }
 
         private void RemoverInimigo(Enemy inimigo)

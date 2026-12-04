@@ -5,20 +5,22 @@
     {
         public List<Bullet> Balas = new List<Bullet>(); //Lista de balas disparadas pelo jogador
 
-        public System.Windows.Forms.Timer Timer = new System.Windows.Forms.Timer();
-
         public int Velocidade { get; set; } = 30; //Variável para a velocidade de movimento do jogador (com a entrada do jogador)
         public int Vida { get; set; } = 5;
 
         public int Pontos { get; set; } = 0;
 
-        //Tamanho em pixels do jogador. Essencialmente o tamanho do controle que será o objeto "jogador".
-        public const int pixel_Width = 150;
-        public const int pixel_Height = 200;
+        public int DisparoCooldown { get; set; } = 10; //Tempo de recarga do disparo em ticks de Timer (50 ticks = 1,6 segundos, considerando 30 FPS)
+        public bool PodeAtirar => DisparoCooldownAtual <= 0; //Propriedade que verifica se o jogador pode atirar (se o cooldown atual é menor ou igual a 0)
+        public int DisparoCooldownAtual { get; set; } = 0; //Tempo de recarga atual do disparo em milissegundos
+
+        //Tamanho em pixels do jogador. Essencialmente o tamanho da imagem do jogador.
+        public const int _pixel_Width = 150;
+        public const int _pixel_Height = 200;
 
 
 
-        public Player() : base(pixel_Width, pixel_Height, "assets-raw/sprites/", ["player.png"], ["player.png"], true)
+        public Player() : base(100, 100, "assets-raw/sprites/", ["player.png"], ["player.png"], true, _pixel_Width, _pixel_Height)
         {
             CurrentFrame = "player.png";
         }
@@ -34,45 +36,47 @@
             if (tecla == Keys.W || tecla == Keys.Up)
             {
                 //Top = Top - Velocidade;
-                Top -= Velocidade;
+                SpriteY -= Velocidade;
                 //Verifica se saiu pela parte de cima da tela
-                if (Top + Height < 0 + pixel_Height)
+                if (SpriteY + pixelHeight < 0 + _pixel_Height)
                 {
-                    Top = alturaTela - Height; //Posição aparece embaixo da tela
+                    SpriteY = alturaTela - pixelHeight; //Posição aparece embaixo da tela
                 }
             }
             //Movimentação para baixo
             else if (tecla == Keys.S || tecla == Keys.Down)
             {
-                Top += Velocidade;
+                SpriteY += Velocidade;
                 //Verifica se saiu pela parte de baixo da tela
-                if (Top + Height > alturaTela)
+                if (SpriteY + pixelHeight > alturaTela)
                 {
-                    Top -= alturaTela; //Posição aparece no topo da tela
+                    SpriteY = SpriteY - alturaTela + pixelHeight; //Posição aparece no topo da tela
                 }
             }
             /*   *Movimentação Horizontal*   */
+            //Removido o código de movimentação horizontal para evitar o jogador de se mover para a esquerda ou direita da tela.
             //Movimentação para a esquerda
-            else if (tecla == Keys.A || tecla == Keys.Left)
+            /*
+             * else if (tecla == Keys.A || tecla == Keys.Left)
             {
-                Left -= Velocidade;
+                SpriteX -= Velocidade;
                 //Verifica se saiu pela parte da esquerda da tela 
-                if (Left + Width <= 0 + pixel_Width)
+                if (SpriteX + pixelWidth <= 0 + _pixel_Width)
                 {
-                    Left = larguraTela - Width; //Posição aparece na direita da tela
+                    SpriteX = larguraTela - pixelWidth; //Posição aparece na direita da tela
                 }
             }
             //Movimentação para a direita
-            else if (tecla == Keys.D || tecla == Keys.Right)
+            * else if (tecla == Keys.D || tecla == Keys.Right)
             {
-                Left += Velocidade;
+                SpriteX += Velocidade;
                 //Verifica se saiu pela parte da direita da tela
-                if (Left + Width > larguraTela)
+                if (SpriteX + pixelWidth > larguraTela)
                 {
-                    Left -= larguraTela - pixel_Width; //Posição aparece na esquerda da tela 
+                    SpriteX -= larguraTela - _pixel_Width; //Posição aparece na esquerda da tela 
                 }
             }
-
+            */
         }
 
         public Bullet Atirar()
@@ -80,8 +84,8 @@
 
             // Cria uma nova bala na posição do jogador ajustada
             Bullet bala = new Bullet(
-            Left + (Width / 2),
-            Top + 15
+            SpriteX + (Width / 2),
+            SpriteY + 15
             );
             Balas.Add(bala);
             return bala;

@@ -7,7 +7,7 @@ namespace ProjetoJogo_AlexsanderKaua
     {
 
         Random randomizer = new Random();
-
+        DvD objetoDVD; //Objeto do tipo DvD, que é o objeto animado que se move na tela.
 
         public Form1()
         {
@@ -21,7 +21,7 @@ namespace ProjetoJogo_AlexsanderKaua
 
             //*Objetos dinâmicos
             //Todo objeto animado que precisa de um evento de Timer é tecnicamente "dinâmico"
-            DvD objetoDVD = new DvD(Canvas, randomizer.Next(0, 10)); //Colocamos o DVD no centro do Form, com velocidade inicial levemente aleatória
+            objetoDVD = new DvD(Canvas, randomizer.Next(0, 10)); //Colocamos o DVD no centro do Form, com velocidade inicial levemente aleatória
             Canvas.ObjectList.Add(objetoDVD); //Adiciona o objeto DvD para a lista de objetos do jogo dentro de Canvas, para que possamos desenhá-lo.
 
             //Chamar o método de Timer
@@ -63,6 +63,10 @@ namespace ProjetoJogo_AlexsanderKaua
             bool debugPrintCycles = false; //Ligar/Desligar debug de ciclos (imprime no console a cada 32 frames, que é o ciclo completo do Timer)
             //Isso vai causar lag se ligar.
             if (debugPrintFrames) System.Diagnostics.Debug.WriteLine(String.Format("[{0}]: Current frame: {1}.", System.DateTime.Now, frameCount));
+            //-***-
+
+            //Movimentar DVD
+            objetoDVD.Timer_Tick(); //Mover o objeto DvD, que é o objeto animado que se move na tela.
 
             // Código que roda a cada 32 frames (aprox. 1 vez por segundo)
             if (frameCount == 32)
@@ -76,6 +80,8 @@ namespace ProjetoJogo_AlexsanderKaua
                     System.Diagnostics.Debug.WriteLine(String.Format("[{0}]: A lista atual de objetos de jogo (GameObject) é:", System.DateTime.Now));
                 }
                 //-***-
+
+
 
                 int endereco = 0;
                 //Para cada objeto dinâmico na lista de objetos...
@@ -119,20 +125,7 @@ namespace ProjetoJogo_AlexsanderKaua
             //***Redesenhar Objetos***
             //A cada tick, redesenhamos os objetos.
 
-            Rectangle aRedesenhar = Rectangle.Empty;
-
-            foreach (var objeto in Canvas.ObjectList)
-            {
-                foreach (var area in objeto.PreviousBounds)
-                    aRedesenhar = Rectangle.Union(aRedesenhar, area);
-
-                objeto.PreviousBounds.Clear();
-
-                aRedesenhar = Rectangle.Union(aRedesenhar, objeto.Bounds);
-            }
-
-            if (!aRedesenhar.IsEmpty)
-                Canvas.Invalidate(aRedesenhar);
+            Canvas.RedesenharObjetos();
         }
 
         //Método de iniciar o jogo

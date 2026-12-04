@@ -29,32 +29,45 @@
         private void InitializeComponent()
         {
             topMenuBar = new Panel();
+            lifeBar = new PictureBox();
             lbOnda = new Label();
             lbPontos = new Label();
-            lbVida = new Label();
             topMenuBar.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)lifeBar).BeginInit();
             SuspendLayout();
             // 
             // topMenuBar
             // 
-            topMenuBar.BackColor = Color.Thistle;
+            topMenuBar.BackColor = Color.CornflowerBlue;
             topMenuBar.BorderStyle = BorderStyle.Fixed3D;
-            topMenuBar.Controls.Add(lbVida);
+            topMenuBar.Controls.Add(lifeBar);
             topMenuBar.Controls.Add(lbOnda);
             topMenuBar.Controls.Add(lbPontos);
             topMenuBar.Location = new Point(1, 0);
+            topMenuBar.Margin = new Padding(2);
             topMenuBar.Name = "topMenuBar";
-            topMenuBar.Size = new Size(1898, 61);
+            topMenuBar.Size = new Size(1330, 38);
             topMenuBar.TabIndex = 0;
+            // 
+            // lifeBar
+            // 
+            lifeBar.BackgroundImageLayout = ImageLayout.Stretch;
+            lifeBar.Location = new Point(1111, -4);
+            lifeBar.Name = "lifeBar";
+            lifeBar.Size = new Size(177, 40);
+            lifeBar.SizeMode = PictureBoxSizeMode.StretchImage;
+            lifeBar.TabIndex = 3;
+            lifeBar.TabStop = false;
             // 
             // lbOnda
             // 
             lbOnda.AutoSize = true;
             lbOnda.Font = new Font("Cascadia Mono", 12F);
             lbOnda.ForeColor = SystemColors.ButtonHighlight;
-            lbOnda.Location = new Point(360, 18);
+            lbOnda.Location = new Point(252, 11);
+            lbOnda.Margin = new Padding(2, 0, 2, 0);
             lbOnda.Name = "lbOnda";
-            lbOnda.Size = new Size(98, 32);
+            lbOnda.Size = new Size(64, 21);
             lbOnda.TabIndex = 1;
             lbOnda.Text = "Onda: ";
             // 
@@ -63,30 +76,21 @@
             lbPontos.AutoSize = true;
             lbPontos.Font = new Font("Cascadia Mono", 12F);
             lbPontos.ForeColor = SystemColors.ButtonHighlight;
-            lbPontos.Location = new Point(9, 18);
+            lbPontos.Location = new Point(6, 11);
+            lbPontos.Margin = new Padding(2, 0, 2, 0);
             lbPontos.Name = "lbPontos";
-            lbPontos.Size = new Size(126, 32);
+            lbPontos.Size = new Size(82, 21);
             lbPontos.TabIndex = 0;
             lbPontos.Text = "Pontos: ";
             // 
-            // lbVida
-            // 
-            lbVida.AutoSize = true;
-            lbVida.Font = new Font("Cascadia Mono", 12F);
-            lbVida.ForeColor = SystemColors.ButtonHighlight;
-            lbVida.Location = new Point(1098, 18);
-            lbVida.Name = "lbVida";
-            lbVida.Size = new Size(98, 32);
-            lbVida.TabIndex = 2;
-            lbVida.Text = "Vida: ";
-            // 
             // Game
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1898, 1024);
+            ClientSize = new Size(1329, 614);
             Controls.Add(topMenuBar);
             FormBorderStyle = FormBorderStyle.None;
+            Margin = new Padding(2);
             Name = "Game";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "JOGO";
@@ -94,6 +98,7 @@
             KeyDown += Game_KeyDown;
             topMenuBar.ResumeLayout(false);
             topMenuBar.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)lifeBar).EndInit();
             ResumeLayout(false);
         }
 
@@ -105,5 +110,6 @@
         private Label lbOnda;
         private Label lbPontos;
         private Label lbVida;
+        private PictureBox lifeBar;
     }
 }

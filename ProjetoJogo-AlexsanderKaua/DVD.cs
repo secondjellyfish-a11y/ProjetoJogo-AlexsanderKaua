@@ -11,14 +11,14 @@
         public string DirecaoY { get; set; } = "bai";
 
         //Deslocamento
-        public int Velocidade { get; set; } = 26; //Pixels que moverá cada vez que o método "mova" for chamado 
+        public int Velocidade { get; set; } = 16; //Pixels que moverá cada vez que o método "mova" for chamado 
 
         /*  Variáveis de Propriedade  */
         //Tamanho
         public const int PixelWidth = 250; //Largura que o controle terá
         public const int PixelHeight = 150; //Altura que o controle terá
 
-        public readonly int TimerInterval = 56;
+        //Objeto privado de Timer
 
         public int cornerCounter = 0; //Contador de colisões com os cantos da tela
 
@@ -35,19 +35,22 @@
 
             FrameDirectory = "assets-raw/sprites/"; //Diretório onde os frames (sprites) do DVD estão localizados
             //Adicionar frames totais para a animação do DvD, que são as imagens que serão mostradas na tela
-            FrameSheet = new string[] { "dvd.png", "dvd_2.png", "dvd_3.png" };
+            FrameSheet = new string[] { "dvd.png", "dvd_2.png", "dvd_3.png", "dvd_4.png", "dvd_5.png" };
             //Adicionar endereços de frames usados para a animação do DvD, que são os frames que serão mostrados na tela durante a animação.
             //No caso, são os tres frames totais, então usamos todos eles.
-            AnimationFrames = new string[] { "dvd.png", "dvd_2.png", "dvd_3.png" };
+            AnimationFrames = new string[] { "dvd.png", "dvd_2.png", "dvd_3.png", "dvd_4.png", "dvd_5.png" };
 
 
             //Mudar o sprite
             CurrentFrame = FrameSheet[0]; //Mudar o frame atual para o primeiro frame em Frames
 
             //Mudar posição do DVD após a criação
+            //Centralizar o controle do DVD no parente (Form)
+            Left = Parent.Width / 2 - Width;
+            Top = Parent.Height / 2 - Height;
             //Centralizar o DVD
-            Left = Parent.Width / 2 - this.Width;
-            Top = Parent.Height / 2 - this.Height;
+            SpriteX = Parent.Width / 2 - PixelWidth;
+            SpriteY = Parent.Height / 2 - PixelHeight;
 
             Random RandomPosicionamento = new Random();
             //*Adicionar direção inicial aleatória
@@ -151,23 +154,27 @@
 
                 //Adicionar o nosso evento com o método AddObjectEvent, para que o método Timer_Tick seja chamado a cada 16 milissegundos
                 //É esse método que adiciona o método "parado" Timer_Tick para um Timer global.
-                base.AddObjectEvent(Timer_Tick, TimerInterval);
+                //base.AddObjectEvent(Timer_Tick, TimerInterval);
 
-                //Debug
-                System.Diagnostics.Debug.WriteLine(String.Format("[{0}]: O DvD terminou de carregar e foi adicionado ao parente. O método Timer_Tick será chamado a cada {1} milissegundos.", System.DateTime.Now, TimerInterval));
+                //Iniciar o Timer do DvD, que chama o método Timer_Tick a cada 32 milissegundos
+                //SetupTimer();
             }
         }
 
         public List<Panel> Corners = new List<Panel>();
 
 
-
+        /*
+         * private void SetupTimer(System.Windows.Forms.Timer T)
+        {
+            AddObjectEvent(T, Timer_Tick, 32); //Atribua o método repeatTimer_Tick ao Timer
+        }
+        */
 
         //Método de timer desse objeto
-        private void Timer_Tick()
+        public void Timer_Tick()
         {
             // Chame o método a repetir, nesse caso o método de movimento.
-
 
             //Faz o DVD se mover na tela, passando a largura e altura do Form para o método Mova da classe DvD
             Mova(Parent.ClientSize.Width, Parent.ClientSize.Height);
@@ -179,7 +186,7 @@
                 if (Parent.Controls.Find(corner.Name, true)[0] is Panel canto)
                 {
                     //Controle encontrado, verificar colisão com o canto dentro do parente do DvD (o Form)
-                    if (this.Bounds.IntersectsWith(canto.Bounds))
+                    if (this.SpriteBounds.IntersectsWith(canto.Bounds))
                     {
 
                         //O DVD bateu no canto
@@ -200,14 +207,13 @@
 
         public void Mova(int larguraTela, int alturaTela)
         {
-
             //=== Movimento Vertical ===
             if (DirecaoY == "cim")
             {
                 //Top = Top - Velocidade;
-                Top = Top - Velocidade;
+                SpriteY = SpriteY - Velocidade;
                 //Verifica se saiu pela parte de cima da tela
-                if (Top + Height < 0 + PixelHeight)
+                if (SpriteY + pixelHeight < 0 + PixelHeight)
                 {
                     //Mudar a direção vertical do movimento do DvD para 'baixo'
                     DirecaoY = "bai";
@@ -215,9 +221,9 @@
             }
             else if (DirecaoY == "bai")
             {
-                Top += Velocidade;
+                SpriteY += Velocidade;
                 //Verifica se saiu pela parte de baixo da tela
-                if (Top + Height > alturaTela)
+                if (SpriteY + pixelHeight > alturaTela)
                 {
                     //Muda a direção vertical do movimento do DvD para 'cima'
                     DirecaoY = "cim";
@@ -227,9 +233,9 @@
             //=== Movimento Horizontal ===
             if (DirecaoX == "esq")
             {
-                Left -= Velocidade;
+                SpriteX -= Velocidade;
                 //Verifica se saiu pela parte da esquerda da tela
-                if (Left + Width <= 0 + PixelWidth)
+                if (SpriteX + pixelWidth <= 0 + PixelWidth)
                 {
                     //Muda a direção horizontal do movimento do DvD para 'direita'
 
@@ -238,9 +244,9 @@
             }
             else if (DirecaoX == "dir")
             {
-                Left += Velocidade;
+                SpriteX += Velocidade;
                 //Verifica se saiu pela parte da direita da tela
-                if (Left + Width > larguraTela)
+                if (SpriteX + pixelWidth > larguraTela)
                 {
                     //Muda a direção horizontal do movimento do DvD para 'esquerda'
                     DirecaoX = "esq";

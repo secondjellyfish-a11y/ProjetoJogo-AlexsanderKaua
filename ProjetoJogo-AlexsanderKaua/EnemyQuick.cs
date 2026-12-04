@@ -7,15 +7,15 @@
         private int direcaoVertical = 1;
         private int direcaoHorizontal = 2;
 
-        public EnemyQuick(int x, int y) : base(x, y, "enemy-spider.png")
+
+        public EnemyQuick(int x, int y) : base(x, y, "enemy-spider.png", 70, 72)
         {
-            Velocidade = 16;
+            Velocidade = 12;
             Vida = 4;
-            //Tamanho do controle
-            Size = new Size(70, 72);
-            //Tamanho da imagem (em pixels)
-            pixelWidth = 70;
-            pixelHeight = 72;
+
+            //Mudar Hitbox já que o inimigo é mais rápido e menor
+             HitboxWidth = 60;
+       HitboxHeight = 50;
 
             //Gerar direção aleatória inicial
             if (_random.Next(0, 2) == 0) direcaoVertical = -1; else direcaoVertical = 1;
@@ -25,8 +25,8 @@
         {
             base.Mover();
 
-            Top += direcaoVertical * 3;
-            if (Top <= 0 || Top + Height >= Parent.ClientSize.Height)
+            SpriteY += direcaoVertical * 3;
+            if (SpriteY <= 0 || SpriteY + pixelHeight >= Canvas!.ClientSize.Height)
             {
                 direcaoVertical *= -1;
             }
