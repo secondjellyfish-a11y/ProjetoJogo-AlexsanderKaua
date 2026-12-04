@@ -5,10 +5,10 @@
     {
         public List<Bullet> Balas = new List<Bullet>(); //Lista de balas disparadas pelo jogador
 
-        public int Velocidade { get; set; } = 30; //Variável para a velocidade de movimento do jogador (com a entrada do jogador)
-        public int Vida { get; set; } = 5;
+        public int Velocidade { get; set; } = 30; //Propriedade para a velocidade de movimento do jogador (com a entrada do jogador)
+        public int Vida { get; set; } = 5; //Propriedade para a vida do jogador (inicialmente 5)
 
-        public int Pontos { get; set; } = 0;
+        public int Pontos { get; set; } = 0; //Propriedade para a pontuação do jogador (inicialmente 0)
 
         public int DisparoCooldown { get; set; } = 10; //Tempo de recarga do disparo em ticks de Timer (50 ticks = 1,6 segundos, considerando 30 FPS)
         public bool PodeAtirar => DisparoCooldownAtual <= 0; //Propriedade que verifica se o jogador pode atirar (se o cooldown atual é menor ou igual a 0)
@@ -19,8 +19,8 @@
         public const int _pixel_Height = 200;
 
 
-
-        public Player() : base(100, 100, "assets-raw/sprites/", ["player.png"], ["player.png"], true, _pixel_Width, _pixel_Height)
+        //Construtor da classe Player, que herda da classe GameObject. Define a posição inicial, tamanho, caminho da imagem e outras propriedades do jogador.
+        public Player() : base(100, 100, "assets-raw/sprites/", ["player.png"], ["player.png"], true, _pixel_Width, _pixel_Height) //Passamos todos esses parâmetros para o construtor da classe base GameObject.
         {
             CurrentFrame = "player.png";
         }
@@ -79,6 +79,10 @@
             */
         }
 
+        /// <summary>
+        /// Método de atirar. Retorna uma bala criada na posição do jogador ajustada para o topo central do jogador.
+        /// </summary>
+        /// <returns>Objeto da classe Bullet.</returns>
         public Bullet Atirar()
         {
 

@@ -6,24 +6,22 @@
         private List<Enemy> enemyList = new List<Enemy>(); //Lista de inimigos ativos
         private Random random = new Random(); //Gerador de RNG
 
-        private int contadorSpawn = 0; //Número 
+        private int contadorSpawn = 0; //Número de ticks desde o último spawn de inimigo
         private int contadorSpawnTimeMax = 40; //Intervalo até criar um novo inimigo (em ticks do Timer, 32ms cada tick, então 40 ticks = 1.25 segundos)
 
         public int GameBoxWidth = 0;
         public int GameBoxHeight = 0;
 
-
-
-        private int WaveCounter = 0;
-        private int InimigosCriados = 0;
-        private int InimigosMortos = 0;
+        private int WaveCounter = 0; //Contador de waves (ondas) do jogo, aumenta a cada wave, para aumentar a dificuldade do jogo progressivamente.
+        private int InimigosCriados = 0; //Número de inimigos criados, reseta a cada wave, para aumentar a dificuldade do jogo a cada wave.
+        private int InimigosMortos = 0; //Número total de inimigos mortos.
 
         public int MelhorPontos { get; set; } = 0; //Propriedade para armazenar os pontos máximos obtidos pelo jogador durante qualquer jogo. Inicializado com 0.
 
         //Canvas do Form (para desenhar objetos)
         public CanvasPanel Canvas { get; }
 
-        //Mantém o Timer do outro Form
+        //Timer do Form, que executa eventos a cada tick (32ms, aproximadamente 30 FPS)
         private System.Windows.Forms.Timer gameTimer = new System.Windows.Forms.Timer();
 
         public Game()
