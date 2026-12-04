@@ -10,20 +10,20 @@ public class CanvasPanel : Panel
 
     public CanvasPanel(Image? backgroundImage = null, bool autoSize = true)
     {
-        DoubleBuffered = true;
-        if (autoSize) Dock = DockStyle.Fill;
-        BackColor = Color.Black;
+        DoubleBuffered = true; //Ativa o DoubleBuffer, isso é útil para desenhar melhor.
+        if (autoSize) Dock = DockStyle.Fill; //Se autoSize não for passado com false no construtor, ocupará automaticamente todo o espaço de seu parente.
+        BackColor = Color.Black; //Cor de fundo
 
-        BackgroundImageLayout = ImageLayout.Stretch;
-
+        BackgroundImageLayout = ImageLayout.Stretch; 
         //Opção de adicionar imagem de fundo.
         if (backgroundImage != null) this.BackgroundImage = backgroundImage;
 
     }
 
+//Lista para guardar a área morta ainda remanecente após uma exclusão de objeto.
     private List<Rectangle> leftoverDirtyArea = new List<Rectangle>();
 
-    private const bool DebugShowHitboxes = true; //Se verdadeiro, desenha as hitboxes dos objetos do jogo na tela, para debug.
+    private const bool DebugShowHitboxes = false; //Se verdadeiro, desenha as hitboxes dos objetos do jogo na tela, para debug.
     private const bool DebugAlertDrawWithCustomSize = false;
     private const bool DebugAlertDrawRegular = false;
     private const bool DebugLogDraw = false; //Se verdadeiro, imprime no console a cada frame o que está sendo desenhado na tela, para debug. Pode ser evitado por objetos GameObject que tenham DebugIgnoreDrawLog = true.
@@ -149,7 +149,7 @@ public class CanvasPanel : Panel
                 }
 
 
-
+//**DEBUG**
                 //Desenhar hitbox do objeto, se DebugShowHitboxes for verdadeiro
                 if (DebugShowHitboxes)
                 {
@@ -169,6 +169,7 @@ public class CanvasPanel : Panel
                         e.Graphics.DrawRectangle(pen, sprite.Hitbox);
                     }
                 }
+                //-***-
 
             }
         }

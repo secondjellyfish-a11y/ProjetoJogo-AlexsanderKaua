@@ -3,9 +3,10 @@
     public partial class Game : Form
     {
         private Player jogador = new Player(); //Instanciar um novo Player em uma propriedade
-        private List<Enemy> enemyList = new List<Enemy>();
-        private Random random = new Random();
-        private int contadorSpawn = 0;
+        private List<Enemy> enemyList = new List<Enemy>(); //Lista de inimigos ativos
+        private Random random = new Random(); //Gerador de RNG
+
+        private int contadorSpawn = 0; //Número 
         private int contadorSpawnTimeMax = 40; //Intervalo até criar um novo inimigo (em ticks do Timer, 32ms cada tick, então 40 ticks = 1.25 segundos)
 
         public int GameBoxWidth = 0;
@@ -35,8 +36,6 @@
             //Propriedades de Tela
             GameBoxWidth = this.Width;
             GameBoxHeight = this.Height;
-
-            this.DoubleBuffered = true; //Ativa o Double Buffer para o Form, evitando que os elementos "piscem" na tela
 
             // **Configurar o Canvas de Desenho**
             //O Canvas é o painel que desenha os objetos do jogo.
